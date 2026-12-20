@@ -8,6 +8,10 @@ recipe:
 source:
   url: https://github.com/besser82/libxcrypt/releases/download/v${{ version }}/libxcrypt-${{ version }}.tar.xz
   sha256: 71513a31c01a428bccd5367a32fd95f115d6dac50fb5b60c779d5c7942aec071
+  patches:
+    # Fixes the test link against glibc < 2.25 (our 2.17 sysroot); not upstream yet,
+    # see https://github.com/besser82/libxcrypt/issues/227
+    - 0001-test-link-crypt-nested-call-with-the-explicit_bzero-.patch
 
 build:
   number: 0

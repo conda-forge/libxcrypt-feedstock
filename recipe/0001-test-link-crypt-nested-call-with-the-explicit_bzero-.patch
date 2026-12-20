@@ -1,0 +1,45 @@
+From: Chris Burr <noreply@example.invalid>
+Date: Sun, 20 Dec 2026 15:15:33 +0100
+Subject: [PATCH] test: link crypt-nested-call with the explicit_bzero fallback
+
+crypt-nested-call calls explicit_bzero, which crypt-port.h maps to the
+internal _crypt_explicit_bzero when libc lacks it (glibc < 2.25). That
+symbol is hidden in libcrypt.so, so the test fails to link. Link the
+fallback object directly, as test_explicit_bzero already does.
+
+See https://github.com/besser82/libxcrypt/issues/227
+---
+ Makefile.am | 4 +++-
+ Makefile.in | 4 +++-
+ 2 files changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/Makefile.am b/Makefile.am
+index 548d44a..18881e5 100644
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -509,7 +509,9 @@ test_checksalt_LDADD = $(COMMON_TEST_OBJECTS)
+ test_des_obsolete_LDADD = $(COMMON_TEST_OBJECTS)
+ test_des_obsolete_r_LDADD = $(COMMON_TEST_OBJECTS)
+ test_crypt_badargs_LDADD = $(COMMON_TEST_OBJECTS)
+-test_crypt_nested_call_LDADD = $(COMMON_TEST_OBJECTS)
++test_crypt_nested_call_LDADD = \
++	lib/libcrypt_la-util-xbzero.lo \
++	$(COMMON_TEST_OBJECTS)
+ test_crypt_too_long_phrase_LDADD = $(COMMON_TEST_OBJECTS)
+ test_preferred_method_LDADD = $(COMMON_TEST_OBJECTS)
+ test_short_outbuf_LDADD = $(COMMON_TEST_OBJECTS)
+diff --git a/Makefile.in b/Makefile.in
+index edcf7dd..9d1e8c8 100644
+--- a/Makefile.in
++++ b/Makefile.in
+@@ -1318,7 +1318,9 @@ test_checksalt_LDADD = $(COMMON_TEST_OBJECTS)
+ test_des_obsolete_LDADD = $(COMMON_TEST_OBJECTS)
+ test_des_obsolete_r_LDADD = $(COMMON_TEST_OBJECTS)
+ test_crypt_badargs_LDADD = $(COMMON_TEST_OBJECTS)
+-test_crypt_nested_call_LDADD = $(COMMON_TEST_OBJECTS)
++test_crypt_nested_call_LDADD = \
++	lib/libcrypt_la-util-xbzero.lo \
++	$(COMMON_TEST_OBJECTS)
+ test_crypt_too_long_phrase_LDADD = $(COMMON_TEST_OBJECTS)
+ test_preferred_method_LDADD = $(COMMON_TEST_OBJECTS)
+ test_short_outbuf_LDADD = $(COMMON_TEST_OBJECTS)
